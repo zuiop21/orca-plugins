@@ -3,13 +3,14 @@
 //   node scripts/release.mjs <plugin-id> --publish  also push, and create the release with its zip
 import { execFileSync, execSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 const [id, flag] = process.argv.slice(2)
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id ?? '') || (flag && flag !== '--publish')) {
   console.error('Usage: node scripts/release.mjs <plugin-id> [--publish]')
   process.exit(1)
 }
-process.chdir(new URL('..', import.meta.url))
+process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 
 const OWNER = 'zuiop21'
 const REPO = `https://github.com/${OWNER}/orca-plugins`
