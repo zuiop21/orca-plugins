@@ -14,6 +14,46 @@
       },
       "releases": [
         {
+          "version": "0.1.1",
+          "commit": "c992c9c6199a8d41169cd1800f972b7b2f546d8c",
+          "contentHash": "79fc5356349c46c1ad736501e3902f24b602dd8ea7ba7b9bcc4aa5e08e9d8cb9",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.300",
+          "name": "Higgsfield Credits",
+          "contributes": [
+            {
+              "kind": "commands",
+              "name": "Higgsfield Credits: Refresh (or sign in)"
+            },
+            {
+              "kind": "commands",
+              "name": "Higgsfield Credits: Sign out"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "Higgsfield"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "refresh"
+            }
+          ],
+          "capabilities": [
+            "storage:own",
+            "secrets:own",
+            "settings:own"
+          ],
+          "images": {
+            "icon": {
+              "path": "plugins/higgsfield-credits/images/icon.png",
+              "alt": "Higgsfield Credits",
+              "sha256": "77edee005ae63f7881f930b815392b6cfa607f960ffb419d1c9df52e37fd50c1",
+              "width": 192,
+              "height": 192
+            }
+          }
+        },
+        {
           "version": "0.1.0",
           "commit": "6d04287edcf8c3556ddfabcf0faf384d80b6e40e",
           "contentHash": "2478efae59b9845ec99884fb2569cb95b316751e388a5821839cb6165537ea2e",
