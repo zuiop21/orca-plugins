@@ -3,5 +3,49 @@
   "catalogVersion": 2,
   "name": "zuiop21 Orca Plugins",
   "owner": "zuiop21",
-  "plugins": []
+  "plugins": [
+    {
+      "id": "zuiop21.higgsfield-credits",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/zuiop21/orca-plugins.git",
+        "ref": "main",
+        "path": "plugins/higgsfield-credits"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "commit": "6d04287edcf8c3556ddfabcf0faf384d80b6e40e",
+          "contentHash": "2478efae59b9845ec99884fb2569cb95b316751e388a5821839cb6165537ea2e",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.253",
+          "name": "Higgsfield Credits",
+          "contributes": [
+            {
+              "kind": "commands",
+              "name": "Higgsfield Credits: Refresh (or sign in)"
+            },
+            {
+              "kind": "commands",
+              "name": "Higgsfield Credits: Sign out"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "Higgsfield"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "refresh"
+            }
+          ],
+          "capabilities": [
+            "storage:own",
+            "secrets:own",
+            "settings:own"
+          ]
+        }
+      ],
+      "description": "Your Higgsfield credits in Orca's status bar, with a meter and a refresh button. Signs in through your browser and reads the balance from Higgsfield's MCP server. It never spends credits."
+    }
+  ]
 }
