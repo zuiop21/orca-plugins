@@ -16,13 +16,11 @@ const SESSION = 'session'
 const CLIENT_ID = 'clientId'
 const READING = 'reading'
 const EXPIRY_MARGIN_MS = 60_000
-const DEFAULT_MINUTES = 1
 const PONG_MS = 300
 
 let stop: (() => void) | undefined
 
 export default function activate(orca: OrcaWorkerApi): void {
-  let timer: ReturnType<typeof setTimeout> | undefined
   let running: Promise<void> | null = null
   let signingIn: AbortController | null = null
   /** Rises on sign-in and sign-out, so a read that started before can't write its result after. */
@@ -56,8 +54,8 @@ export default function activate(orca: OrcaWorkerApi): void {
       item = { text: error ? 'error' : '…', tone: error ? 'warning' : 'neutral', tooltip: error ?? 'Reading your credits…' }
     } else {
       const percent = percentLeft(reading)
-      const time = new Date(reading.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      const facts = [`${formatCredits(reading.credits)} Higgsfield credits left`, `Updated ${time}`, 'Click for details']
+      const time = new Date(reading.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+      const facts = [`${formatCredits(reading.credits)} Higgsfield credits left`, `Updated ${time}`, 'Click for details and to refresh']
       item = {
         text: `${formatCredits(reading.credits)} credits`,
         tone: percent <= 5 ? 'danger' : percent <= 20 || error ? 'warning' : 'neutral',
@@ -106,22 +104,13 @@ export default function activate(orca: OrcaWorkerApi): void {
   function refresh(): Promise<void> {
     if (stopped) return Promise.resolve()
     if (running) return running
-    clearTimeout(timer)
     const mine = readBalance(account)
       .catch((e) => orca.log(`refresh failed: ${errorText(e)}`))
-      .then(async () => {
+      .then(() => {
         if (running === mine) running = null
-        await schedule()
       })
     running = mine
     return mine
-  }
-
-  async function schedule(): Promise<void> {
-    const saved = Number(await orca.settings.get('refreshMinutes'))
-    const minutes = saved >= 1 && saved <= 120 ? saved : DEFAULT_MINUTES
-    clearTimeout(timer)
-    if (!stopped) timer = setTimeout(() => void refresh(), minutes * 60_000)
   }
 
   async function startSignIn(): Promise<void> {
@@ -220,18 +209,13 @@ export default function activate(orca: OrcaWorkerApi): void {
     return { ok: true as const }
   })
 
-  const settings = orca.settings.onDidChange(({ key }) => {
-    if (key === 'refreshMinutes') schedule().catch((e) => orca.log(errorText(e)))
-  })
-
   stop = () => {
     stopped = true
-    clearTimeout(timer)
     signingIn?.abort()
     signingIn = null
-    settings.dispose()
   }
 
+  // Once per start; after that only when the person asks.
   void refresh()
 }
 

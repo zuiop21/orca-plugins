@@ -8,7 +8,7 @@ Shows your Higgsfield credits in Orca's status bar:
 
 - **Sign in:** click **Higgsfield**, press **Sign in** in the panel, and finish in your browser. No API key is needed.
 - **Details:** click it to open a panel in the right sidebar with a meter, your plan, and a refresh button. Click again to close the sidebar.
-- **Refresh:** the credits refresh every minute. The interval is something you can change in the plugin's settings.
+- **Refresh:** press **Refresh** in the panel. Credits are also read once when Orca starts and when you sign in, never in the background.
 - **Sign out:** press **Sign out** in the panel.
 
 Higgsfield reports only what you have left, so the meter compares it with the highest balance seen since your last top-up. The number in the status bar turns amber at 20% and red at 5%. If a refresh fails, the last balance stays, in amber, and the tooltip says why.

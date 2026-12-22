@@ -71,7 +71,7 @@ const session = (accessToken = 'good', expiresAt = Date.now() + 3_600_000): Reco
   session: JSON.stringify({ clientId: 'client', accessToken, refreshToken: 'r1', expiresAt })
 })
 
-const capabilities = ['storage:own', 'secrets:own', 'settings:own', 'workspace:write']
+const capabilities = ['storage:own', 'secrets:own', 'workspace:write']
 const item = (host: MockHost, id = 'credits'): Record<string, unknown> =>
   Object.assign({}, ...host.callsOf('statusBar.update').map((c) => c as { params: Record<string, unknown> }).map((c) => c.params ?? c).filter((p) => p.id === id))
 
@@ -84,7 +84,7 @@ async function until(check: () => boolean): Promise<void> {
 }
 
 async function start(secrets: Record<string, string> = {}): Promise<MockHost> {
-  const host = mockHost({ capabilities, secrets, settings: { refreshMinutes: 5 } })
+  const host = mockHost({ capabilities, secrets })
   worker = await mountWorker(main, { host })
   return host
 }
@@ -93,6 +93,8 @@ test('shows credits, and a click reads them again', async () => {
   const host = await start(session())
   await until(() => item(host).text === '100 credits')
   assert.equal(item(host).tone, 'neutral')
+  // No background reads: only the one at start until someone asks.
+  assert.deepEqual(requests, ['balance'])
   credits = 15
   await worker!.command('refresh')
   assert.equal(item(host).text, '15 credits')
