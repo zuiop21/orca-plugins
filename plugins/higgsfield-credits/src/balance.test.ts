@@ -26,10 +26,10 @@ test('measures against the most seen since the last top-up', () => {
 })
 
 test('draws the meter', () => {
-  assert.equal(meter(100), '▰▰▰▰▰▰')
-  assert.equal(meter(50), '▰▰▰▱▱▱')
-  assert.equal(meter(1), '▰▱▱▱▱▱')
-  assert.equal(meter(0), '▱▱▱▱▱▱')
+  assert.equal(meter(100), '▄▄▄▄▄▄▄▄')
+  assert.equal(meter(50), '▄▄▄▄▁▁▁▁')
+  assert.equal(meter(1), '▄▁▁▁▁▁▁▁')
+  assert.equal(meter(0), '▁▁▁▁▁▁▁▁')
   assert.equal(formatCredits(1240.5), '1,241')
   assert.equal(formatCredits(9.25), '9.3')
 })

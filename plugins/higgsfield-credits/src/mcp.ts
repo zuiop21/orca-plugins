@@ -77,7 +77,7 @@ export async function callTool(accessToken: string, name: string): Promise<unkno
   const hello = (await post({
     id: 1,
     method: 'initialize',
-    params: { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'orca-higgsfield-credits', version: '0.1.2' } }
+    params: { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'orca-higgsfield-credits', version: '0.2.0' } }
   })) as { protocolVersion?: string } | null
   protocol = hello?.protocolVersion ?? PROTOCOL
   await post({ method: 'notifications/initialized' })

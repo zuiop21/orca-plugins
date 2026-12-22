@@ -92,12 +92,12 @@ async function start(secrets: Record<string, string> = {}): Promise<MockHost> {
 test('shows credits, and a click reads them again', async () => {
   const host = await start(session())
   await until(() => String(item(host).text).endsWith(' 100'))
-  assert.equal(item(host).tone, 'success')
+  assert.equal(item(host).tone, 'neutral')
   credits = 15
   await worker!.command('refresh')
-  assert.equal(item(host).text, '∿ Higgsfield ▰▱▱▱▱▱ 15')
+  assert.equal(item(host).text, '▄▁▁▁▁▁▁▁ 15')
   assert.equal(item(host).tone, 'warning')
-  assert.match(String(item(host).tooltip), /15% of 100.*Plan: plus/)
+  assert.match(String(item(host).tooltip), /^15 Higgsfield credits left/)
   assert.deepEqual(worker!.refusals, [])
 })
 
@@ -109,7 +109,7 @@ test('reads an event stream that stays open', async () => {
 
 test('signs in through the browser, then shows credits', async () => {
   const host = await start()
-  await until(() => item(host).text === '∿ Higgsfield: sign in')
+  await until(() => item(host).text === 'sign in')
   let forged = 0
   main.deps.openBrowser = (url) => {
     const asked = new URL(url).searchParams
@@ -137,7 +137,7 @@ test('renews an expired or refused token and keeps the replacement', async () =>
 test('asks to sign in again when the sign-in has ended', async () => {
   refreshWorks = false
   const host = await start(session('stale'))
-  await until(() => item(host).text === '∿ Higgsfield: sign in')
+  await until(() => item(host).text === 'sign in')
   assert.match(String(item(host).tooltip), /expired/)
   assert.equal(host.data().secrets.session, undefined)
 })
@@ -157,8 +157,23 @@ test('signing out forgets and revokes the sign-in', async () => {
   const host = await start(session())
   await until(() => String(item(host).text).endsWith(' 100'))
   await worker!.command('signOut')
-  assert.equal(item(host).text, '∿ Higgsfield: sign in')
+  assert.equal(item(host).text, 'sign in')
   assert.equal(host.data().secrets.session, undefined)
   assert.equal(host.data().storage.reading, undefined)
   assert.equal(requests.at(-1), 'revoke')
+})
+
+test('a click opens the panel, which can refresh and sign out', async () => {
+  const host = await start(session())
+  await until(() => String(item(host).text).endsWith(' 100'))
+  let opened = 0
+  main.deps.openPanel = async () => void opened++
+  await worker!.command('open')
+  assert.equal(opened, 1)
+  credits = 60
+  const view = await worker!.request('credits.refresh')
+  assert.equal(view.reading?.credits, 60)
+  assert.equal(JSON.stringify(worker!.posts).includes('good'), false)
+  await worker!.request('account.signOut')
+  assert.deepEqual(await worker!.request('view.get'), { status: 'signed-out', reading: null, error: null })
 })

@@ -74,9 +74,10 @@ export function percentLeft({ credits, peak }: Reading): number {
   return peak > 0 ? Math.min(100, Math.round((credits / peak) * 100)) : 0
 }
 
-export function meter(percent: number, cells = 6): string {
+/** A solid bar on a thin track: the closest text gets to the meters Orca draws beside it. */
+export function meter(percent: number, cells = 8): string {
   const filled = percent <= 0 ? 0 : Math.max(1, Math.round((percent / 100) * cells))
-  return '▰'.repeat(filled) + '▱'.repeat(cells - filled)
+  return '▄'.repeat(filled) + '▁'.repeat(cells - filled)
 }
 
 export function formatCredits(credits: number): string {
