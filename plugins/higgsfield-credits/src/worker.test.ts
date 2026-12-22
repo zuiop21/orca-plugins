@@ -71,7 +71,7 @@ const session = (accessToken = 'good', expiresAt = Date.now() + 3_600_000): Reco
   session: JSON.stringify({ clientId: 'client', accessToken, refreshToken: 'r1', expiresAt })
 })
 
-const capabilities = ['storage:own', 'secrets:own', 'workspace:write']
+const capabilities = ['storage:own', 'secrets:own']
 const item = (host: MockHost, id = 'credits'): Record<string, unknown> =>
   Object.assign({}, ...host.callsOf('statusBar.update').map((c) => c as { params: Record<string, unknown> }).map((c) => c.params ?? c).filter((p) => p.id === id))
 
@@ -167,28 +167,4 @@ test('signing out forgets and revokes the sign-in', async () => {
   assert.equal(host.data().storage.reading, undefined)
   assert.equal(item(host, 'refresh').visible, false)
   assert.equal(requests.at(-1), 'revoke')
-})
-
-test('a click opens or closes the panel, which can refresh and sign out', async () => {
-  const host = await start(session())
-  await until(() => item(host).text === '100 credits')
-  let opened = 0
-  main.deps.openPanel = async () => void opened++
-  await worker!.command('open')
-  assert.equal(opened, 1)
-  assert.equal(host.callsOf('commands.run').length, 0)
-  // With the panel on screen it answers the ping, and the click closes the sidebar instead.
-  host.respond('commands.run', { ran: true })
-  const click = worker!.command('open')
-  await until(() => worker!.posts.filter((p) => p.event === 'panel.ping').length === 2)
-  await worker!.request('panel.pong')
-  await click
-  assert.equal(opened, 1)
-  assert.equal(host.callsOf('commands.run').length, 1)
-  credits = 60
-  const view = await worker!.request('credits.refresh')
-  assert.equal(view.reading?.credits, 60)
-  assert.equal(JSON.stringify(worker!.posts).includes('good'), false)
-  await worker!.request('account.signOut')
-  assert.deepEqual(await worker!.request('view.get'), { status: 'signed-out', reading: null, error: null })
 })

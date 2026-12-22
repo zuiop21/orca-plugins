@@ -1,22 +1,19 @@
-// Keeps the status bar and the panel current. Orca runs this for as long as the plugin is enabled.
+// Keeps the status bar items current. Orca runs this for as long as the plugin is enabled.
 import type { JsonValue } from 'orca'
 import type { OrcaWorkerApi } from 'orca/worker'
 import { formatCredits, nextReading, parseBalance, percentLeft, type Reading } from './balance'
 import { openBrowser } from './browser'
-import { openPanel } from './open-panel'
 import { errorText, SignedOutError } from './errors'
 import { callTool } from './mcp'
 import { refreshSession, revokeSession, signIn, type Session } from './oauth'
-import type { View } from './protocol'
 
 /** Replaced in tests. */
-export const deps = { openBrowser, openPanel }
+export const deps = { openBrowser }
 
 const SESSION = 'session'
 const CLIENT_ID = 'clientId'
 const READING = 'reading'
 const EXPIRY_MARGIN_MS = 60_000
-const PONG_MS = 300
 
 let stop: (() => void) | undefined
 
@@ -35,19 +32,13 @@ export default function activate(orca: OrcaWorkerApi): void {
   const saveSession = (session: Session): Promise<void> => orca.secrets.set(SESSION, JSON.stringify(session))
   const loadReading = async (): Promise<Reading | null> => (await orca.storage.get(READING)) as Reading | null
 
-  async function view(): Promise<View> {
+  async function show(): Promise<void> {
     const [session, reading] = await Promise.all([loadSession(), loadReading()])
     const status = signingIn ? 'signing-in' : session ? 'signed-in' : 'signed-out'
-    return { status, reading: status === 'signed-in' ? reading : null, error: lastError }
-  }
-
-  async function show(): Promise<void> {
-    const now = await view()
-    orca.panels.post('view.changed', now)
-    const { status, reading, error } = now
+    const error = lastError
     let item: { text: string; tone: 'neutral' | 'accent' | 'warning' | 'danger'; tooltip: string }
     if (status === 'signing-in') {
-      item = { text: 'signing in…', tone: 'accent', tooltip: 'Finish signing in in your browser' }
+      item = { text: 'signing in…', tone: 'accent', tooltip: 'Finish signing in in your browser. Click to start over.' }
     } else if (status === 'signed-out') {
       item = { text: 'sign in', tone: error ? 'warning' : 'neutral', tooltip: error ?? 'Click to sign in to Higgsfield' }
     } else if (!reading) {
@@ -55,7 +46,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     } else {
       const percent = percentLeft(reading)
       const time = new Date(reading.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
-      const facts = [`${formatCredits(reading.credits)} Higgsfield credits left`, `Updated ${time}`, 'Click for details']
+      const facts = [`${formatCredits(reading.credits)} Higgsfield credits left`, ...(reading.plan ? [`Plan: ${reading.plan}`] : []), `Updated ${time}`, 'Click to refresh']
       item = {
         text: `${formatCredits(reading.credits)} credits`,
         tone: percent <= 5 ? 'danger' : percent <= 20 || error ? 'warning' : 'neutral',
@@ -152,39 +143,6 @@ export default function activate(orca: OrcaWorkerApi): void {
   // Not awaited: signing in takes as long as the person needs, and Orca times requests out.
   const beginSignIn = (): void => void startSignIn().catch((e) => orca.log(`sign-in failed: ${errorText(e)}`))
 
-  let onPong: (() => void) | null = null
-  let toggling = false
-
-  /** A hidden panel's page is closed, so only a panel on screen answers. */
-  function panelIsShowing(): Promise<boolean> {
-    return new Promise((resolve) => {
-      const done = (showing: boolean): void => {
-        clearTimeout(timeout)
-        onPong = null
-        resolve(showing)
-      }
-      const timeout = setTimeout(() => done(false), PONG_MS)
-      onPong = () => done(true)
-      orca.panels.post('panel.ping', {})
-    })
-  }
-
-  orca.panels.handle('panel.pong', () => {
-    onPong?.()
-    return { ok: true as const }
-  })
-
-  orca.commands.register('open', async () => {
-    if (toggling) return
-    toggling = true
-    try {
-      if (await panelIsShowing()) await orca.host.call('commands.run', { action: 'sidebar.right.toggle' })
-      else await deps.openPanel()
-    } finally {
-      toggling = false
-    }
-  })
-
   orca.commands.register('refresh', async () => {
     if (await loadSession()) return void (await refresh())
     beginSignIn()
@@ -203,20 +161,6 @@ export default function activate(orca: OrcaWorkerApi): void {
     if (session) await revokeSession(session).catch((e) => orca.log(`revoke failed: ${errorText(e)}`))
   }
   orca.commands.register('signOut', signOut)
-
-  orca.panels.handle('view.get', view)
-  orca.panels.handle('credits.refresh', async () => {
-    await refresh()
-    return view()
-  })
-  orca.panels.handle('account.signIn', () => {
-    beginSignIn()
-    return { ok: true as const }
-  })
-  orca.panels.handle('account.signOut', async () => {
-    await signOut()
-    return { ok: true as const }
-  })
 
   stop = () => {
     stopped = true
