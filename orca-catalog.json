@@ -14,6 +14,49 @@
       },
       "releases": [
         {
+          "version": "0.6.0",
+          "commit": "7296918f8e382e8552bc31200a8374805554ff76",
+          "contentHash": "16fe1db105462198d2329dd1fb4ec3823dc4b817c877576810c926506ad320ae",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.300",
+          "name": "Higgsfield Credits",
+          "contributes": [
+            {
+              "kind": "commands",
+              "name": "Higgsfield Credits: Refresh (or sign in)"
+            },
+            {
+              "kind": "commands",
+              "name": "Higgsfield Credits: Sign out"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "∿ Higgsfield"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "…"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "refresh"
+            }
+          ],
+          "capabilities": [
+            "storage:own",
+            "secrets:own"
+          ],
+          "images": {
+            "icon": {
+              "path": "plugins/higgsfield-credits/images/icon.png",
+              "alt": "Higgsfield Credits",
+              "sha256": "77edee005ae63f7881f930b815392b6cfa607f960ffb419d1c9df52e37fd50c1",
+              "width": 192,
+              "height": 192
+            }
+          }
+        },
+        {
           "version": "0.5.0",
           "commit": "cdad5ba5b901dd6092214f2b093afa1ce802905c",
           "contentHash": "699869a5486760ac90d05d21fade0946c1d3606632ac392f9422ff1668be45f3",
@@ -318,7 +361,7 @@
           ]
         }
       ],
-      "description": "Your Higgsfield credits in Orca's status bar, with a refresh button, and a meter and the details in a panel one click away. Signs in through your browser and reads the balance from Higgsfield's MCP server. It never spends credits."
+      "description": "Your Higgsfield credits in Orca's status bar, with a refresh button. Signs in through your browser and reads the balance from Higgsfield's MCP server. It never spends credits."
     }
   ]
 }
