@@ -54,6 +54,11 @@ if (flag === '--publish') {
   mkdirSync('dist', { recursive: true })
   git('archive', '--format=zip', `--prefix=${id}/`, `--output=${zip}`, `${commit}:${path}`)
   git('push', 'origin', 'HEAD:main')
+  // A branch with the plugin at its root, because Orca's Git URL install can't look inside a folder.
+  const parent = git('ls-remote', 'origin', `refs/heads/${id}`).split('\t')[0]
+  if (parent) git('fetch', 'origin', parent)
+  const root = git('commit-tree', `${commit}:${path}`, ...(parent ? ['-p', parent] : []), '-m', `${manifest.name} ${manifest.version}`)
+  git('push', 'origin', `${root}:refs/heads/${id}`)
   const notes = `Install from the catalog with \`orca plugin install ${key}\`, or unzip and install the folder. See ${REPO}/tree/main/${path}`
   execFileSync('gh', ['release', 'create', tag, zip, '--target', commit, '--title', `${manifest.name} ${manifest.version}`, '--notes', notes], { stdio: 'inherit' })
 }
