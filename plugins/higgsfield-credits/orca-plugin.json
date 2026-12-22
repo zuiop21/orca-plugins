@@ -3,8 +3,8 @@
   "manifestVersion": 2,
   "id": "higgsfield-credits",
   "name": "Higgsfield Credits",
-  "version": "0.4.0",
-  "description": "Your Higgsfield credits in Orca's status bar, with a meter, the details and a refresh button in a panel one click away. Signs in through your browser and reads the balance from Higgsfield's MCP server. It never spends credits.",
+  "version": "0.5.0",
+  "description": "Your Higgsfield credits in Orca's status bar, with a refresh button, and a meter and the details in a panel one click away. Signs in through your browser and reads the balance from Higgsfield's MCP server. It never spends credits.",
   "author": { "name": "zuiop21", "url": "https://github.com/zuiop21" },
   "repository": "https://github.com/zuiop21/orca-plugins",
   "homepage": "https://github.com/zuiop21/orca-plugins/tree/main/plugins/higgsfield-credits",
@@ -38,6 +38,13 @@
         "alignment": "left",
         "tooltip": "Higgsfield credits",
         "command": "open"
+      },
+      {
+        "id": "refresh",
+        "icon": "refresh",
+        "alignment": "left",
+        "tooltip": "Refresh Higgsfield credits",
+        "command": "refresh"
       }
     ],
     "commands": [

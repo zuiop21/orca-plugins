@@ -55,7 +55,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     } else {
       const percent = percentLeft(reading)
       const time = new Date(reading.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
-      const facts = [`${formatCredits(reading.credits)} Higgsfield credits left`, `Updated ${time}`, 'Click for details and to refresh']
+      const facts = [`${formatCredits(reading.credits)} Higgsfield credits left`, `Updated ${time}`, 'Click for details']
       item = {
         text: `${formatCredits(reading.credits)} credits`,
         tone: percent <= 5 ? 'danger' : percent <= 20 || error ? 'warning' : 'neutral',
@@ -63,6 +63,12 @@ export default function activate(orca: OrcaWorkerApi): void {
       }
     }
     await orca.host.call('statusBar.update', { id: 'credits', ...item, tooltip: item.tooltip.slice(0, 256) })
+    await orca.host.call('statusBar.update', {
+      id: 'refresh',
+      visible: status === 'signed-in',
+      tone: running ? 'accent' : 'neutral',
+      tooltip: running ? 'Refreshing Higgsfield credits…' : 'Refresh Higgsfield credits'
+    })
   }
 
   async function renew(session: Session, startedAs: number): Promise<Session> {
@@ -108,8 +114,11 @@ export default function activate(orca: OrcaWorkerApi): void {
       .catch((e) => orca.log(`refresh failed: ${errorText(e)}`))
       .then(() => {
         if (running === mine) running = null
+        return show()
       })
+      .catch((e) => orca.log(`status bar failed: ${errorText(e)}`))
     running = mine
+    show().catch((e) => orca.log(`status bar failed: ${errorText(e)}`))
     return mine
   }
 

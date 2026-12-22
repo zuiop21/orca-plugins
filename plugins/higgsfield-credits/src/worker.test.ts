@@ -98,6 +98,9 @@ test('shows credits, and a click reads them again', async () => {
   credits = 15
   await worker!.command('refresh')
   assert.equal(item(host).text, '15 credits')
+  assert.equal(item(host, 'refresh').visible, true)
+  assert.equal(item(host, 'refresh').tone, 'neutral')
+  assert.ok(host.callsOf('statusBar.update').some((c) => JSON.stringify(c).includes('Refreshing')))
   assert.equal(item(host).tone, 'warning')
   assert.match(String(item(host).tooltip), /^15 Higgsfield credits left/)
   assert.deepEqual(worker!.refusals, [])
@@ -162,6 +165,7 @@ test('signing out forgets and revokes the sign-in', async () => {
   assert.equal(item(host).text, 'sign in')
   assert.equal(host.data().secrets.session, undefined)
   assert.equal(host.data().storage.reading, undefined)
+  assert.equal(item(host, 'refresh').visible, false)
   assert.equal(requests.at(-1), 'revoke')
 })
 
