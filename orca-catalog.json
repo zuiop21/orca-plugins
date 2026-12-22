@@ -14,6 +14,42 @@
       },
       "releases": [
         {
+          "version": "0.1.2",
+          "commit": "d5c517a58e73134b3a1aa04b245131541d4fdf62",
+          "contentHash": "0890d8d96a722f753cf3a4284c1395070d7cdf6ebb9649e4d43a2ef0ba1e82a8",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.300",
+          "name": "Higgsfield Credits",
+          "contributes": [
+            {
+              "kind": "commands",
+              "name": "Higgsfield Credits: Refresh (or sign in)"
+            },
+            {
+              "kind": "commands",
+              "name": "Higgsfield Credits: Sign out"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "∿ Higgsfield"
+            }
+          ],
+          "capabilities": [
+            "storage:own",
+            "secrets:own",
+            "settings:own"
+          ],
+          "images": {
+            "icon": {
+              "path": "plugins/higgsfield-credits/images/icon.png",
+              "alt": "Higgsfield Credits",
+              "sha256": "77edee005ae63f7881f930b815392b6cfa607f960ffb419d1c9df52e37fd50c1",
+              "width": 192,
+              "height": 192
+            }
+          }
+        },
+        {
           "version": "0.1.1",
           "commit": "c992c9c6199a8d41169cd1800f972b7b2f546d8c",
           "contentHash": "79fc5356349c46c1ad736501e3902f24b602dd8ea7ba7b9bcc4aa5e08e9d8cb9",
@@ -85,7 +121,7 @@
           ]
         }
       ],
-      "description": "Your Higgsfield credits in Orca's status bar, with a meter and a refresh button. Signs in through your browser and reads the balance from Higgsfield's MCP server. It never spends credits."
+      "description": "Your Higgsfield credits in Orca's status bar, with a meter that keeps itself up to date. Signs in through your browser and reads the balance from Higgsfield's MCP server. It never spends credits."
     }
   ]
 }
