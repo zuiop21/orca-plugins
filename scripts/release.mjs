@@ -36,9 +36,14 @@ entry.description = manifest.description
 if (entry.releases.some((r) => r.version === manifest.version)) {
   if (flag !== '--publish') throw new Error(`${key} ${manifest.version} is already listed. Raise "version" in its manifest.`)
 } else {
-  entry.releases.unshift(orca(`release-entry ./${path}`).result.release)
+  entry.releases.unshift(orca(`release-entry ./${path}`).result.entry)
   writeFileSync('orca-catalog.json', JSON.stringify(catalog, null, 2) + '\n')
-  orca('validate ./orca-catalog.json')
+  try {
+    orca('validate ./orca-catalog.json')
+  } catch (error) {
+    git('checkout', '--', 'orca-catalog.json')
+    throw error
+  }
   git('commit', '-m', `List ${id} ${manifest.version}`, '--', 'orca-catalog.json')
 }
 
