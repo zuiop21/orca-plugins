@@ -16,4 +16,6 @@ Higgsfield reports only what you have left, so the meter compares it with the hi
 
 The plugin runs its own code on your computer and talks only to `higgsfield.ai`. It has its own sign-in, separate from Claude's Higgsfield connection, which is kept in Orca's encrypted secret store. It calls one read-only tool, `balance`, and never starts a generation.
 
-Orca's own refresh button covers only its built-in meters, so this plugin adds one. Needs Orca 1.4.253 or later.
+Orca's own refresh button covers only its built-in meters, so this plugin adds one. Needs Orca 1.4.300 or later, which can show plugin items on the left of the status bar. Orca 1.4.253 to 1.4.299 gets version 0.1.0, on the right.
+
+This is an unofficial plugin. The Higgsfield name and logo belong to Higgsfield.
