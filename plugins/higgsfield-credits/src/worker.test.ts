@@ -89,16 +89,15 @@ async function start(secrets: Record<string, string> = {}): Promise<MockHost> {
   return host
 }
 
-test('shows credits, and the refresh button reads them again', async () => {
+test('shows credits, and a click reads them again', async () => {
   const host = await start(session())
   await until(() => String(item(host).text).endsWith(' 100'))
-  assert.equal(item(host, 'refresh').visible, true)
+  assert.equal(item(host).tone, 'success')
   credits = 15
   await worker!.command('refresh')
-  assert.equal(item(host).text, 'Higgsfield ▰▱▱▱▱▱ 15')
+  assert.equal(item(host).text, '∿ Higgsfield ▰▱▱▱▱▱ 15')
   assert.equal(item(host).tone, 'warning')
   assert.match(String(item(host).tooltip), /15% of 100.*Plan: plus/)
-  assert.equal(item(host, 'refresh').tone, 'neutral')
   assert.deepEqual(worker!.refusals, [])
 })
 
@@ -110,8 +109,7 @@ test('reads an event stream that stays open', async () => {
 
 test('signs in through the browser, then shows credits', async () => {
   const host = await start()
-  await until(() => item(host).text === 'Higgsfield: sign in')
-  assert.equal(item(host, 'refresh').visible, false)
+  await until(() => item(host).text === '∿ Higgsfield: sign in')
   let forged = 0
   main.deps.openBrowser = (url) => {
     const asked = new URL(url).searchParams
@@ -126,7 +124,6 @@ test('signs in through the browser, then shows credits', async () => {
   await worker!.command('refresh')
   await until(() => String(item(host).text).endsWith(' 100'))
   assert.equal(forged, 404)
-  assert.equal(item(host, 'refresh').visible, true)
   assert.deepEqual(requests, ['register', 'authorization_code', 'balance'])
 })
 
@@ -140,7 +137,7 @@ test('renews an expired or refused token and keeps the replacement', async () =>
 test('asks to sign in again when the sign-in has ended', async () => {
   refreshWorks = false
   const host = await start(session('stale'))
-  await until(() => item(host).text === 'Higgsfield: sign in')
+  await until(() => item(host).text === '∿ Higgsfield: sign in')
   assert.match(String(item(host).tooltip), /expired/)
   assert.equal(host.data().secrets.session, undefined)
 })
@@ -160,7 +157,7 @@ test('signing out forgets and revokes the sign-in', async () => {
   const host = await start(session())
   await until(() => String(item(host).text).endsWith(' 100'))
   await worker!.command('signOut')
-  assert.equal(item(host).text, 'Higgsfield: sign in')
+  assert.equal(item(host).text, '∿ Higgsfield: sign in')
   assert.equal(host.data().secrets.session, undefined)
   assert.equal(host.data().storage.reading, undefined)
   assert.equal(requests.at(-1), 'revoke')

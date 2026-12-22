@@ -1,4 +1,4 @@
-// Keeps the status bar items current. Orca runs this for as long as the plugin is enabled.
+// Keeps the status bar item current. Orca runs this for as long as the plugin is enabled.
 import type { JsonValue } from 'orca'
 import type { OrcaWorkerApi } from 'orca/worker'
 import { formatCredits, meter, nextReading, parseBalance, percentLeft, type Reading } from './balance'
@@ -14,6 +14,9 @@ const SESSION = 'session'
 const CLIENT_ID = 'clientId'
 const READING = 'reading'
 const EXPIRY_MARGIN_MS = 60_000
+const DEFAULT_MINUTES = 1
+/** Stands in for Higgsfield's logo: Orca lets plugins use only its own icons in the status bar. */
+const NAME = '∿ Higgsfield'
 
 let stop: (() => void) | undefined
 
@@ -34,14 +37,13 @@ export default function activate(orca: OrcaWorkerApi): void {
 
   async function show(state: { error?: string; busy?: boolean } = {}): Promise<void> {
     const [session, reading] = await Promise.all([loadSession(), loadReading()])
-    const update = (id: string, fields: object): Promise<unknown> => orca.host.call('statusBar.update', { id, ...fields })
-    let item: { text: string; tone: string; tooltip: string }
+    let item: { text: string; tone: 'neutral' | 'accent' | 'success' | 'warning' | 'danger'; tooltip: string }
     if (signingIn) {
-      item = { text: 'Higgsfield: signing in…', tone: 'accent', tooltip: 'Finish signing in in your browser. Click to start over.' }
+      item = { text: `${NAME}: signing in…`, tone: 'accent', tooltip: 'Finish signing in in your browser. Click to start over.' }
     } else if (!session) {
-      item = { text: 'Higgsfield: sign in', tone: state.error ? 'warning' : 'neutral', tooltip: state.error ?? 'Click to sign in to Higgsfield in your browser' }
+      item = { text: `${NAME}: sign in`, tone: state.error ? 'warning' : 'neutral', tooltip: state.error ?? 'Click to sign in to Higgsfield in your browser' }
     } else if (!reading) {
-      item = { text: state.error ? 'Higgsfield: error' : 'Higgsfield …', tone: state.error ? 'warning' : 'neutral', tooltip: state.error ?? 'Reading your credits…' }
+      item = { text: state.error ? `${NAME}: error` : `${NAME} …`, tone: state.error ? 'warning' : 'neutral', tooltip: state.error ?? 'Reading your credits…' }
     } else {
       const percent = percentLeft(reading)
       const time = new Date(reading.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -49,20 +51,15 @@ export default function activate(orca: OrcaWorkerApi): void {
         `${formatCredits(reading.credits)} Higgsfield credits left`,
         `${percent}% of ${formatCredits(reading.peak)}, the most seen since your last top-up`,
         ...(reading.plan ? [`Plan: ${reading.plan}`] : []),
-        `Updated ${time}`
+        `Updated ${time}, click to refresh`
       ]
       item = {
-        text: `Higgsfield ${meter(percent)} ${formatCredits(reading.credits)}`,
-        tone: percent <= 5 ? 'danger' : percent <= 20 || state.error ? 'warning' : 'neutral',
+        text: `${NAME} ${meter(percent)} ${formatCredits(reading.credits)}`,
+        tone: percent <= 5 ? 'danger' : percent <= 20 || state.error ? 'warning' : state.busy ? 'accent' : 'success',
         tooltip: (state.error ? [state.error, ...facts] : facts).join(' · ')
       }
     }
-    await update('credits', { ...item, tooltip: item.tooltip.slice(0, 256) })
-    await update('refresh', {
-      visible: session !== null && !signingIn,
-      tone: state.busy ? 'accent' : 'neutral',
-      tooltip: state.busy ? 'Refreshing Higgsfield credits…' : 'Refresh Higgsfield credits'
-    })
+    await orca.host.call('statusBar.update', { id: 'credits', ...item, tooltip: item.tooltip.slice(0, 256) })
   }
 
   async function renew(session: Session, startedAs: number): Promise<Session> {
@@ -72,10 +69,11 @@ export default function activate(orca: OrcaWorkerApi): void {
     return renewed
   }
 
-  async function readBalance(startedAs: number): Promise<void> {
+  async function readBalance(startedAs: number, pressed: boolean): Promise<void> {
     let session = await loadSession()
     if (!session) return show()
-    await show({ busy: true })
+    // Only a press shows progress: the item must not flicker on every background read.
+    await show({ busy: pressed })
     let error: string | undefined
     try {
       if (session.expiresAt - EXPIRY_MARGIN_MS < Date.now()) session = await renew(session, startedAs)
@@ -101,11 +99,11 @@ export default function activate(orca: OrcaWorkerApi): void {
   }
 
   /** One read at a time: pressing refresh during a read waits for that read. */
-  function refresh(): Promise<void> {
+  function refresh(pressed = false): Promise<void> {
     if (stopped) return Promise.resolve()
     if (running) return running
     clearTimeout(timer)
-    const mine = readBalance(account)
+    const mine = readBalance(account, pressed)
       .catch((e) => orca.log(`refresh failed: ${errorText(e)}`))
       .then(async () => {
         if (running === mine) running = null
@@ -117,7 +115,7 @@ export default function activate(orca: OrcaWorkerApi): void {
 
   async function schedule(): Promise<void> {
     const saved = Number(await orca.settings.get('refreshMinutes'))
-    const minutes = saved >= 1 && saved <= 120 ? saved : 5
+    const minutes = saved >= 1 && saved <= 120 ? saved : DEFAULT_MINUTES
     clearTimeout(timer)
     if (!stopped) timer = setTimeout(() => void refresh(), minutes * 60_000)
   }
@@ -150,7 +148,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   }
 
   orca.commands.register('refresh', async () => {
-    if (await loadSession()) return void (await refresh())
+    if (await loadSession()) return void (await refresh(true))
     // Not awaited: signing in takes as long as the person needs, and Orca times commands out.
     startSignIn().catch((e) => orca.log(`sign-in failed: ${errorText(e)}`))
   })

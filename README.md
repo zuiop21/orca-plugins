@@ -4,7 +4,7 @@ Plugins for the [Orca](https://onorca.dev) IDE. Each one is installed, updated a
 
 | Plugin | What it does |
 | --- | --- |
-| [Higgsfield Credits](plugins/higgsfield-credits) | Your Higgsfield credits in the status bar, with a refresh button |
+| [Higgsfield Credits](plugins/higgsfield-credits) | Your Higgsfield credits in the status bar |
 
 ## Install
 
