@@ -14,6 +14,55 @@
       },
       "releases": [
         {
+          "version": "0.3.0",
+          "commit": "b4c57b48c677248fefdf434ec8b97f4be1a5d55d",
+          "contentHash": "bed7ac49481d3db04ae9fb8016f11d7a7779bbb13b8359d8acc765b03c12291c",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.300",
+          "name": "Higgsfield Credits",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Higgsfield"
+            },
+            {
+              "kind": "commands",
+              "name": "Higgsfield Credits: Show or hide details"
+            },
+            {
+              "kind": "commands",
+              "name": "Higgsfield Credits: Refresh (or sign in)"
+            },
+            {
+              "kind": "commands",
+              "name": "Higgsfield Credits: Sign out"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "∿ Higgsfield"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "…"
+            }
+          ],
+          "capabilities": [
+            "storage:own",
+            "secrets:own",
+            "settings:own",
+            "workspace:write"
+          ],
+          "images": {
+            "icon": {
+              "path": "plugins/higgsfield-credits/images/icon.png",
+              "alt": "Higgsfield Credits",
+              "sha256": "77edee005ae63f7881f930b815392b6cfa607f960ffb419d1c9df52e37fd50c1",
+              "width": 192,
+              "height": 192
+            }
+          }
+        },
+        {
           "version": "0.2.0",
           "commit": "60c3c1bfeedc29ac231f2cb8a1ab3d622ce6cafb",
           "contentHash": "7df837f65816e7291ea3f082ee6b2f7c6c350240d083fe9870d5e422f8f2d978",
@@ -169,7 +218,7 @@
           ]
         }
       ],
-      "description": "Your Higgsfield credits in Orca's status bar, with a meter that keeps itself up to date and a panel with the details. Signs in through your browser and reads the balance from Higgsfield's MCP server. It never spends credits."
+      "description": "Your Higgsfield credits in Orca's status bar, kept up to date, with a meter and the details in a panel one click away. Signs in through your browser and reads the balance from Higgsfield's MCP server. It never spends credits."
     }
   ]
 }
