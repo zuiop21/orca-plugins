@@ -19,6 +19,7 @@ async function refresh(): Promise<void> {
 
 export function setup(ctx: PanelContext): void {
   ctx.subscriptions.push(plugin.on('view.changed', (next) => set(view, next)))
+  ctx.subscriptions.push(plugin.on('panel.ping', () => void plugin.request('panel.pong')))
   void plugin.request('view.get').then((now) => set(view, now))
 }
 
@@ -51,7 +52,7 @@ export default function Panel() {
   return (
     <Stack gap="md">
       <Row gap="sm">
-        <Image src="images/icon.png" alt="" size="sm" rounded />
+        <Image src="images/icon.png" alt="" size="xs" rounded />
         <Heading>Higgsfield</Heading>
         {status === 'signed-in' && reading?.plan ? <Badge>{reading.plan}</Badge> : null}
       </Row>

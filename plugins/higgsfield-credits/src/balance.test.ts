@@ -1,5 +1,5 @@
 import { assert, test } from 'orca/testing'
-import { formatCredits, meter, nextReading, parseBalance, percentLeft } from './balance'
+import { formatCredits, nextReading, parseBalance, percentLeft } from './balance'
 
 const text = (value: string) => ({ content: [{ type: 'text', text: value }] })
 
@@ -25,11 +25,7 @@ test('measures against the most seen since the last top-up', () => {
   assert.equal(percentLeft(nextReading(null, { credits: 0, plan: null }, 1)), 0)
 })
 
-test('draws the meter', () => {
-  assert.equal(meter(100), '▄▄▄▄▄▄▄▄')
-  assert.equal(meter(50), '▄▄▄▄▁▁▁▁')
-  assert.equal(meter(1), '▄▁▁▁▁▁▁▁')
-  assert.equal(meter(0), '▁▁▁▁▁▁▁▁')
+test('formats credits', () => {
   assert.equal(formatCredits(1240.5), '1,241')
   assert.equal(formatCredits(9.25), '9.3')
 })

@@ -15,8 +15,12 @@ declare module 'orca' {
     /** Opens the browser and answers at once; `view.changed` follows when the person is done. */
     'account.signIn': { output: { ok: true } }
     'account.signOut': { output: { ok: true } }
+    /** The panel's answer to `panel.ping`. */
+    'panel.pong': { output: { ok: true } }
   }
   interface PluginPanelEvents {
     'view.changed': View
+    /** Orca doesn't tell a worker whether its panel is showing, so the worker asks the panel. */
+    'panel.ping': Record<string, never>
   }
 }

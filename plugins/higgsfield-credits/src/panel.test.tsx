@@ -10,15 +10,17 @@ test('refreshes, follows the worker, and offers sign-in when signed out', async 
     requests: {
       'view.get': () => view(100),
       'credits.refresh': () => view(40),
+      'panel.pong': () => (asked.push('pong'), { ok: true as const }),
       'account.signIn': () => (asked.push('signIn'), { ok: true as const })
     }
   })
   const shown = await mount(panel, { host })
+  await shown.post('panel.ping', {})
   await shown.press({ text: 'Refresh' })
   assert.ok(shown.find({ text: '40% of 100' }))
   await shown.post('view.changed', { status: 'signed-out', reading: null, error: null })
   await shown.press({ text: 'Sign in' })
-  assert.deepEqual(asked, ['signIn'])
+  assert.deepEqual(asked, ['pong', 'signIn'])
   assert.deepEqual(shown.errors, [])
   assert.deepEqual(shown.warnings, [])
   await shown.unmount()

@@ -71,7 +71,7 @@ const session = (accessToken = 'good', expiresAt = Date.now() + 3_600_000): Reco
   session: JSON.stringify({ clientId: 'client', accessToken, refreshToken: 'r1', expiresAt })
 })
 
-const capabilities = ['storage:own', 'secrets:own', 'settings:own']
+const capabilities = ['storage:own', 'secrets:own', 'settings:own', 'workspace:write']
 const item = (host: MockHost, id = 'credits'): Record<string, unknown> =>
   Object.assign({}, ...host.callsOf('statusBar.update').map((c) => c as { params: Record<string, unknown> }).map((c) => c.params ?? c).filter((p) => p.id === id))
 
@@ -91,11 +91,11 @@ async function start(secrets: Record<string, string> = {}): Promise<MockHost> {
 
 test('shows credits, and a click reads them again', async () => {
   const host = await start(session())
-  await until(() => String(item(host).text).endsWith(' 100'))
+  await until(() => item(host).text === '100 credits')
   assert.equal(item(host).tone, 'neutral')
   credits = 15
   await worker!.command('refresh')
-  assert.equal(item(host).text, '▄▁▁▁▁▁▁▁ 15')
+  assert.equal(item(host).text, '15 credits')
   assert.equal(item(host).tone, 'warning')
   assert.match(String(item(host).tooltip), /^15 Higgsfield credits left/)
   assert.deepEqual(worker!.refusals, [])
@@ -104,7 +104,7 @@ test('shows credits, and a click reads them again', async () => {
 test('reads an event stream that stays open', async () => {
   stream = true
   const host = await start(session())
-  await until(() => String(item(host).text).endsWith(' 100'))
+  await until(() => item(host).text === '100 credits')
 })
 
 test('signs in through the browser, then shows credits', async () => {
@@ -122,14 +122,14 @@ test('signs in through the browser, then shows credits', async () => {
     })()
   }
   await worker!.command('refresh')
-  await until(() => String(item(host).text).endsWith(' 100'))
+  await until(() => item(host).text === '100 credits')
   assert.equal(forged, 404)
   assert.deepEqual(requests, ['register', 'authorization_code', 'balance'])
 })
 
 test('renews an expired or refused token and keeps the replacement', async () => {
   const host = await start(session('stale'))
-  await until(() => String(item(host).text).endsWith(' 100'))
+  await until(() => item(host).text === '100 credits')
   assert.deepEqual(requests, ['refresh_token', 'balance'])
   assert.equal(JSON.parse(host.data().secrets.session as string).refreshToken, 'r2')
 })
@@ -144,10 +144,10 @@ test('asks to sign in again when the sign-in has ended', async () => {
 
 test('keeps the last balance and the sign-in while offline', async () => {
   const host = await start(session())
-  await until(() => String(item(host).text).endsWith(' 100'))
+  await until(() => item(host).text === '100 credits')
   online = false
   await worker!.command('refresh')
-  assert.match(String(item(host).text), / 100$/)
+  assert.match(String(item(host).text), /^100 credits$/)
   assert.equal(item(host).tone, 'warning')
   assert.match(String(item(host).tooltip), /^Couldn't reach Higgsfield/)
   assert.ok(host.data().secrets.session)
@@ -155,7 +155,7 @@ test('keeps the last balance and the sign-in while offline', async () => {
 
 test('signing out forgets and revokes the sign-in', async () => {
   const host = await start(session())
-  await until(() => String(item(host).text).endsWith(' 100'))
+  await until(() => item(host).text === '100 credits')
   await worker!.command('signOut')
   assert.equal(item(host).text, 'sign in')
   assert.equal(host.data().secrets.session, undefined)
@@ -163,13 +163,22 @@ test('signing out forgets and revokes the sign-in', async () => {
   assert.equal(requests.at(-1), 'revoke')
 })
 
-test('a click opens the panel, which can refresh and sign out', async () => {
+test('a click opens or closes the panel, which can refresh and sign out', async () => {
   const host = await start(session())
-  await until(() => String(item(host).text).endsWith(' 100'))
+  await until(() => item(host).text === '100 credits')
   let opened = 0
   main.deps.openPanel = async () => void opened++
   await worker!.command('open')
   assert.equal(opened, 1)
+  assert.equal(host.callsOf('commands.run').length, 0)
+  // With the panel on screen it answers the ping, and the click closes the sidebar instead.
+  host.respond('commands.run', { ran: true })
+  const click = worker!.command('open')
+  await until(() => worker!.posts.filter((p) => p.event === 'panel.ping').length === 2)
+  await worker!.request('panel.pong')
+  await click
+  assert.equal(opened, 1)
+  assert.equal(host.callsOf('commands.run').length, 1)
   credits = 60
   const view = await worker!.request('credits.refresh')
   assert.equal(view.reading?.credits, 60)
